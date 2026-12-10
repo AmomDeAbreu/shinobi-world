@@ -21,6 +21,7 @@ const SOLID_GROUPS := ["academy", "fence", "garden", "noticeboard"]
 
 var uses_court_glb := false
 var duel: Node3D
+var exam: Area3D
 
 
 func _ready() -> void:
@@ -40,6 +41,19 @@ func _ready() -> void:
 	duel.name = "TrainingDuel"
 	add_child(duel)
 	duel.setup(player)
+	_build_exam_circle()
+
+
+## Círculo do exame Genin (etapa 2). Posição em data/progression.json.
+func _build_exam_circle() -> void:
+	var cfg := GameState.exam_config()
+	var pos: Array = cfg.get("circle_position", [4.1, 0.0, 3.3])
+	exam = preload("res://scripts/genin_exam.gd").new()
+	exam.name = "GeninExamCircle"
+	exam.position = Vector3(pos[0], pos[1], pos[2])
+	exam.player = player
+	exam.duel = duel
+	add_child(exam)
 
 
 func _spawn_scroll_if_needed() -> void:

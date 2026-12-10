@@ -1,0 +1,16 @@
+{
+	"save_version": 2,
+	"character_id": "estudante_01",
+	"name": "Kaito",
+	"origin": {"village": "", "clan": "", "nature": "katon", "bloodline_potential": ""},
+	"appearance": {"hair": "topknot", "skin": "pele_escura", "outfit": "roxa_menta"},
+	"appearance_confirmed": true,
+	"level": 2,
+	"xp": 100,
+	"training_points": 1,
+	"rank": "student",
+	"missions_completed": {"D": 1, "C": 0, "B": 0, "A": 0, "S": 0},
+	"mission_states": {"d_pergaminho_perdido": "completed"},
+	"unlocked_techniques": ["fluxo_de_chakra"],
+	"learned_techniques": []
+}

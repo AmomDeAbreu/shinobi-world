@@ -1,5 +1,7 @@
 extends Node
-## Cena inicial: abre o criador até a aparência ser confirmada; depois, o pátio.
+## Roteador: abre o criador até a aparência ser confirmada; depois, o pátio.
+## A cena inicial do jogo é o menu (scenes/main_menu.tscn); Continuar e F8 usam
+## este roteador.
 
 const CREATOR := "res://scenes/character_creator.tscn"
 const COURT := "res://scenes/main.tscn"

@@ -1,0 +1,22 @@
+{
+	"_nota": "Amostra pequena da etapa 2 (docs/ROADMAP.md). IDs estáveis: a ficha grava só os IDs. Pesos e chances são de demonstração.",
+	"village_order": ["konoha", "suna"],
+	"villages": {
+		"konoha": { "label": "Folha", "jp": "Konohagakure", "weight": 1 },
+		"suna":   { "label": "Areia", "jp": "Sunagakure",   "weight": 1 }
+	},
+	"clan_order": ["uchiha", "hyuga", "nara", "sem_cla_konoha", "chikamatsu", "sem_cla_suna"],
+	"clans": {
+		"uchiha":         { "label": "Uchiha",     "village": "konoha", "weight": 1, "bloodline": "sharingan", "bloodline_chance": 0.5 },
+		"hyuga":          { "label": "Hyūga",      "village": "konoha", "weight": 1, "bloodline": "byakugan",  "bloodline_chance": 0.5 },
+		"nara":           { "label": "Nara",       "village": "konoha", "weight": 1, "bloodline": "" },
+		"sem_cla_konoha": { "label": "Sem clã",    "village": "konoha", "weight": 2, "bloodline": "" },
+		"chikamatsu":     { "label": "Chikamatsu", "village": "suna",   "weight": 2, "bloodline": "" },
+		"sem_cla_suna":   { "label": "Sem clã",    "village": "suna",   "weight": 2, "bloodline": "" }
+	},
+	"bloodlines": {
+		"sharingan": { "label": "Sharingan" },
+		"byakugan":  { "label": "Byakugan" }
+	},
+	"no_bloodline": "nenhum"
+}
