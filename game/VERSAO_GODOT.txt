@@ -1,0 +1,5 @@
+Motor usado e testado: Godot 4.3.stable.official.77dcf97d8 (build oficial Linux x86_64)
+Modelos de exportação: Godot_v4.3-stable_export_templates.tpz oficiais (windows_release_x86_64.exe, linux_release.x86_64)
+Sistema dos testes: Ubuntu 24.04, kernel Linux 6.18, x86_64; capturas com Mesa llvmpipe (OpenGL 4.5) via Xvfb
+Renderizador do jogo: GL Compatibility (OpenGL 3.3 no Windows)
+O projeto abre também em 4.4 e 4.5; o editor pode pedir para converter, aceite.

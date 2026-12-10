@@ -1,0 +1,8 @@
+{
+	"level_xp": [0, 100, 300, 600],
+	"unlocks_by_level": { "2": ["fluxo_de_chakra"] },
+	"ranks": {
+		"student": "Estudante da Academia",
+		"genin": "Genin"
+	}
+}

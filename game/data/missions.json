@@ -1,0 +1,16 @@
+{
+	"d_pergaminho_perdido": {
+		"rank": "D",
+		"title": "O pergaminho perdido",
+		"giver": "quadro_patio_academia",
+		"description": "Um pergaminho de treino sumiu no pátio da Academia. Encontre-o e devolva ao quadro de missões.",
+		"item_id": "mission_scroll",
+		"objectives": {
+			"available": "Vá até o quadro de missões do pátio",
+			"active": "Encontre o pergaminho perdido no pátio (perto dos postes de treino)",
+			"collected": "Volte ao quadro de missões e entregue o pergaminho",
+			"completed": "Missão concluída. Fluxo de Chakra liberado no nível 2"
+		},
+		"rewards": { "xp": 100, "training_points": 1 }
+	}
+}

@@ -1,0 +1,35 @@
+; Shinobi World · projeto Godot 4
+; Motor usado e testado: Godot 4.3.stable.official.77dcf97d8 (ver VERSAO_GODOT.txt)
+
+config_version=5
+
+[application]
+
+config/name="Shinobi World"
+config/description="RPG ninja em terceira pessoa · M1 Academia"
+run/main_scene="res://scenes/boot.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="mundo"
+3d_physics/layer_2="jogador"
+3d_physics/layer_3="interacao"
+3d_physics/layer_4="limites"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2

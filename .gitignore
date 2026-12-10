@@ -1,0 +1,21 @@
+# Godot
+.godot/
+*.tmp
+*.translation
+export_credentials.cfg
+
+# Builds e exportações
+build/
+*.exe
+*.pck
+*.x86_64
+*.dmg
+*.apk
+*.zip
+
+# Blender
+*.blend1
+*.blend2
+
+# Imagens de referência de terceiros (não publicar)
+docs/Referencia-aprovada.*

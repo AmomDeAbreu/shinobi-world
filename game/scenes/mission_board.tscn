@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mission_board.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="box"]
+size = Vector3(2.0, 1.8, 1.3)
+
+[node name="MissionBoardArea" type="Area3D"]
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+shape = SubResource("box")

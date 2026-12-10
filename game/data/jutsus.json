@@ -1,0 +1,50 @@
+{
+	"natures": {
+		"katon":  { "label": "Fogo",  "jp": "Katon",  "color": "ff7a2e" },
+		"futon":  { "label": "Vento", "jp": "Fūton",  "color": "9fe3c8" },
+		"raiton": { "label": "Raio",  "jp": "Raiton", "color": "8fd0ff" },
+		"doton":  { "label": "Terra", "jp": "Doton",  "color": "b08a5a" },
+		"suiton": { "label": "Água",  "jp": "Suiton", "color": "4aa3ff" }
+	},
+	"nature_order": ["katon", "futon", "raiton", "doton", "suiton"],
+	"training_technique_by_nature": {
+		"katon": "katon_bola_de_fogo",
+		"futon": "futon_rajada",
+		"raiton": "raiton_investida",
+		"doton": "doton_muralha",
+		"suiton": "suiton_onda"
+	},
+	"techniques": {
+		"katon_bola_de_fogo": {
+			"nature": "katon", "category": "elemental", "name": "Bola de Fogo", "kind": "projectile",
+			"chakra_cost": 25, "cooldown": 3.0, "cast_time": 0.18,
+			"damage": 20, "speed": 13.0, "range": 14.0, "radius": 0.38, "height": 0.75,
+			"effect": "Projétil de médio alcance; pode errar um alvo em movimento."
+		},
+		"futon_rajada": {
+			"nature": "futon", "category": "elemental", "name": "Rajada", "kind": "gust",
+			"chakra_cost": 20, "cooldown": 4.0, "cast_time": 0.15,
+			"damage": 6, "range": 4.2, "arc_deg": 80, "knockback": 10.0, "stun": 0.6,
+			"effect": "Empurra o rival próximo e abre distância."
+		},
+		"raiton_investida": {
+			"nature": "raiton", "category": "elemental", "name": "Investida Elétrica", "kind": "dash",
+			"chakra_cost": 25, "cooldown": 4.0, "cast_time": 0.12,
+			"damage": 16, "distance": 7.0, "duration": 0.3, "hit_radius": 0.95, "stun": 0.5,
+			"miss_recovery": 0.75,
+			"effect": "Encurta a distância em linha reta; ao errar deixa uma breve recuperação."
+		},
+		"doton_muralha": {
+			"nature": "doton", "category": "elemental", "name": "Muralha", "kind": "wall",
+			"chakra_cost": 25, "cooldown": 8.0, "cast_time": 0.2,
+			"width": 2.6, "height": 1.7, "thickness": 0.5, "distance": 1.6, "duration": 6.0,
+			"effect": "Cobertura temporária que bloqueia o projétil do rival."
+		},
+		"suiton_onda": {
+			"nature": "suiton", "category": "elemental", "name": "Onda Rasteira", "kind": "wave",
+			"chakra_cost": 20, "cooldown": 5.0, "cast_time": 0.18,
+			"damage": 6, "speed": 9.0, "range": 8.0, "width": 2.6, "slow": 0.45, "slow_time": 2.5,
+			"effect": "Reduz brevemente a mobilidade do alvo e permite aproximação."
+		}
+	}
+}

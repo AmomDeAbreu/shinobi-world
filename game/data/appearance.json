@@ -1,0 +1,19 @@
+{
+	"default": { "hair": "swept", "skin": "pele_media", "outfit": "verde_laranja" },
+	"hair": [
+		{ "id": "swept", "label": "Franja" },
+		{ "id": "topknot", "label": "Coque" }
+	],
+	"skin": [
+		{ "id": "pele_clara", "label": "Clara", "color": "f0c6a2" },
+		{ "id": "pele_media", "label": "Média", "color": "d59373" },
+		{ "id": "pele_morena", "label": "Morena", "color": "a8694a" },
+		{ "id": "pele_escura", "label": "Escura", "color": "6e4330" }
+	],
+	"outfit": [
+		{ "id": "verde_laranja", "label": "Verde-petróleo e laranja",
+		  "colors": { "Jacket": "397573", "Sash": "e17a43", "Sash_Light": "ffb36c" } },
+		{ "id": "roxa_menta", "label": "Roxa e menta",
+		  "colors": { "Jacket": "7f74b0", "Sash": "7fc4a6", "Sash_Light": "b4e3cc" } }
+	]
+}
