@@ -1,8 +1,15 @@
 {
 	"player": {
 		"max_hp": 100, "max_chakra": 100, "chakra_regen": 5.0,
-		"punch": { "damage": 7, "range": 1.55, "arc_deg": 110, "windup": 0.12, "recover": 0.22, "knockback": 1.5, "stun": 0.3 },
-		"kick":  { "damage": 11, "range": 1.85, "arc_deg": 100, "windup": 0.2, "recover": 0.34, "knockback": 4.5, "stun": 0.45 },
+		"punch": { "damage": 7, "range": 1.55, "arc_deg": 110,
+			"clip": "Duelo_PlantCounter", "duration": 0.4583, "contact": 0.25, "chain_from": 0.4167,
+			"push_m": 0.3, "push_time": 0.15, "stun": 0.3, "hitstop": 0.05 },
+		"kick":  { "damage": 11, "range": 1.85, "arc_deg": 100,
+			"clip": "Duelo_KickToBlock", "duration": 0.625, "contact": 0.3333,
+			"push_m": 1.4, "push_time": 0.3, "stun": 0.5, "hitstop": 0.08 },
+		"input_buffer": 0.18,
+		"hit_reaction": { "clip": "Duelo_DeflectedRecoil", "from": 0.08, "speed": 1.0, "hitstop": 0.06, "flash": 0.12 },
+		"dodge_clip_speed": 2.0,
 		"counter_window": 1.2, "counter_multiplier": 1.5,
 		"hit_stun": 0.35, "soft_lock_range": 4.0
 	},
@@ -10,8 +17,16 @@
 		"name": "Rival de treino",
 		"max_hp": 120, "move_speed": 3.2, "keep_distance": 1.35,
 		"start_delay": 1.4, "stagger_armor": 1.0,
-		"melee":  { "range": 1.8, "arc_deg": 80, "telegraph": 0.7, "track_until": 0.55, "damage": 12, "knockback": 5.0, "stun": 0.35, "recover": 0.85, "cooldown": 1.1 },
-		"ranged": { "min_distance": 4.0, "telegraph": 0.8, "damage": 10, "speed": 10.0, "range": 14.0, "radius": 0.22, "height": 0.45, "recover": 0.5, "cooldown": 2.6, "chance_per_second": 0.9 }
+		"melee":  { "range": 1.8, "arc_deg": 80, "telegraph": 0.7, "track_until": 0.55, "damage": 12, "knockback": 5.0, "stun": 0.35, "recover": 0.85, "cooldown": 1.1,
+			"clip": "RivalMelee", "strike_at": 0.625 },
+		"ranged": { "min_distance": 4.0, "telegraph": 0.8, "damage": 10, "speed": 10.0, "range": 14.0, "radius": 0.22, "height": 0.45, "recover": 0.5, "cooldown": 2.6, "chance_per_second": 0.9,
+			"clip": "RivalRanged", "release_at": 0.77 },
+		"reactions": {
+			"punch": { "clip": "Duelo_CounterImpact", "from": 0.25 },
+			"kick": { "clip": "HitReact", "from": 0.0 },
+			"default": { "clip": "HitReact", "from": 0.0 },
+			"armor": { "clip": "Duelo_CatchKick", "from": 0.29 }
+		}
 	},
 	"arena": { "rival_post": [-2.4, 0.0, 3.6], "rival_facing_deg": 90 }
 }

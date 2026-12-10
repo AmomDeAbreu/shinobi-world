@@ -59,6 +59,7 @@ var jump_start_time := 0
 var last_jump_height := 0.0
 var last_jump_airtime := 0.0
 var airborne := false
+var last_dodge_clip := ""
 
 
 func _ready() -> void:
@@ -127,7 +128,8 @@ func _physics_process(delta: float) -> void:
 	var dir := input_direction()
 	var on_floor := is_on_floor()
 
-	if input_enabled and Input.is_action_just_pressed("dodge") and on_floor and dodge_cd <= 0.0 and can_act():
+	# Esquiva: livre, ou cancelando o resto de um golpe depois do contato.
+	if input_enabled and Input.is_action_just_pressed("dodge") and on_floor and dodge_cd <= 0.0 and (can_act() or (dash_time <= 0.0 and combat.cancel_for_dodge())):
 		_start_dodge(dir)
 
 	# Vetor horizontal tratado como um todo: diagonal não soma velocidade.
@@ -191,6 +193,14 @@ func _start_dodge(dir: Vector3) -> void:
 	if dir.length() < 0.1:
 		dir = -facing()  # sem direção: passo para trás
 	start_dash(dir.normalized() * (dodge_distance / dodge_duration), dodge_duration, "dodge")
+	# DodgeL/DodgeR da V02 (no lugar): lado pela direção em relação ao corpo.
+	# +X do modelo é o lado esquerdo do personagem. Para frente/trás não há
+	# clipe próprio: usa o lado para onde a direção pende (DodgeL se reto).
+	var left := visual.global_basis.x.normalized()
+	var clip := "DodgeL" if dir.dot(left) >= -0.05 else "DodgeR"
+	last_dodge_clip = clip
+	var spd := float(GameState.combat.get("player", {}).get("dodge_clip_speed", 2.0))
+	avatar.play_action(clip, 0.0, spd, dodge_duration + 0.05, "dodge")
 	invulnerable_time = dodge_invulnerable
 	dodge_cd = dodge_cooldown
 	dodged.emit()
@@ -202,7 +212,10 @@ func start_dash(vel: Vector3, duration: float, kind: String) -> void:
 	dash_velocity = vel
 	dash_time = duration
 	dash_kind = kind
-	avatar.play_pose("dodge" if kind == "dodge" else "dash", duration + 0.05)
+	# A esquiva escolhe seu clipe em _start_dodge; a Investida usa o clipe
+	# iniciado no cast (RaitonLunge). Pose procedural só no modelo de reserva.
+	if kind != "dodge" and not avatar.has_clip("RaitonLunge"):
+		avatar.play_pose("dash", duration + 0.05)
 
 
 func _end_dash() -> void:
@@ -248,9 +261,9 @@ func _end_dash_silently() -> void:
 
 
 func _update_animation(on_floor: bool) -> void:
+	avatar.guard = combat.in_duel
+	avatar.set_airborne(not on_floor)
 	avatar.set_motion(Vector2(velocity.x, velocity.z).length() if dash_time <= 0.0 else 0.0, run_speed)
-	# Sem clipe aéreo no GLB atual: pose provisória enquanto está no ar.
-	avatar.set_base_pose("" if on_floor else "air")
 
 
 func respawn() -> void:

@@ -179,7 +179,20 @@ As decisões urgentes são velocidade, frenagem, arco do salto e aprovação vis
 
 ## Estado das entregas
 
-### Rodada 1 · Movimento + Duelo de Treino Solo — entregue em 10/12/2026, aguardando playtest de Amom
+### Rodada 2 · Duelo animado + Academia até Genin — entregue em 10/12/2026, aguardando playtest de Amom
+
+Versão: `Shinobi-World_rodada2` (Godot 4.3 stable, GL Compatibility), sobre a rodada 1, com o pacote `primeiro_duelo_integracao` e a revisão de cores `cor_v03` do Codex.
+
+**O que passou (524 verificações no motor).**
+- Combate: V02 no jogador, na prévia e no criador; Idle/Run/SprintNinja e demais clipes do rival convertidos para o esqueleto da V02 (juntas coincidem, eixos locais diferem até 178°; pés, mãos e cabeça com desvio 0,000 m). Rival com o próprio GLB e clipes reais. Soco com contato em 0,250 s e emenda em 0,417 s (K durante o soco sempre sai), chute com contato em 0,333 s e recuo de 1,39 m, reação do rival (CounterImpact/HitReact) e do estudante ao apanhar (DeflectedRecoil, clarão, 0,35 s). Katon com selo e saída do osso Head no tempo do pacote; queimadura de 8 de dano em 2 s. Movimento igual à rodada 1 (4/8 m/s, salto 1,16 m, frenagem 0,73 m).
+- Academia: menu Singleplayer (Novo jogo/Continuar com resumo, confirmação ao sobrescrever); origem (aldeia, clã, natureza, potencial de linhagem) sorteada uma vez; compra única de Fluxo de Chakra (T) após a entrega; exame Genin no círculo de luz (R/1 fora do duelo); recargas antes e depois da compra e após o exame; fichas antigas (v1 e rodada 1) que já entregaram o pergaminho chegam a Genin sem pagar de novo.
+- Cores V03: mesmos clipes e durações da V02; a roupa padrão "Verde-petróleo e laranja" usa os tons da V03.
+
+**Provisório.** Coque da V02 é o coque antigo escalado; o rosto pintado escurece a esclera em peles escuras; esquiva para frente/trás usa DodgeL; instantes de RivalMelee/RivalRanged e das técnicas das outras naturezas foram estimados; o Katon viaja a 13 m/s (na tomada, 4,5 m/s); bandana 3D ainda não existe (graduação só no HUD); origens são de demonstração.
+
+**Próximo marco.** Shuriken e kunai no duelo, depois a primeira missão C (etapa 3).
+
+### Rodada 1 · Movimento + Duelo de Treino Solo — entregue em 10/12/2026
 
 Versão: `Shinobi-World_rodada1` (Godot 4.3 stable, GL Compatibility), sobre a entrega com criador, GLBs e missão D.
 

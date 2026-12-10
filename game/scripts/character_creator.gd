@@ -4,6 +4,7 @@ extends Node3D
 ## usado pelo jogador.
 
 const COURT := "res://scenes/main.tscn"
+const MENU := "res://scenes/main_menu.tscn"
 
 var avatar: StudentAvatar
 var turntable: Node3D
@@ -14,6 +15,7 @@ var selection := {}
 var name_edit: LineEdit
 var error_label: Label
 var enter_button: Button
+var back_button: Button
 var option_buttons := {}  # kind -> {id: Button}
 var dragging := false
 var panel_width := 400.0
@@ -26,6 +28,7 @@ func _ready() -> void:
 	_build_stage()
 	_build_ui()
 	_refresh_buttons()
+	enter_button.grab_focus.call_deferred()
 
 
 # ---------------------------------------------------------------- palco
@@ -82,7 +85,7 @@ func _build_stage() -> void:
 	face_mount = Node3D.new()
 	face_mount.name = "FaceMount"
 	turntable.add_child(face_mount)
-	face_mount.look_at_from_position(Vector3(0, 1.14, 1.6), Vector3(0, 1.1, 0))
+	face_mount.look_at_from_position(Vector3(0, 1.31, 1.6), Vector3(0, 1.27, 0))
 
 
 # --------------------------------------------------------------- interface
@@ -169,6 +172,12 @@ func _build_ui() -> void:
 	enter_button.add_theme_font_size_override("font_size", 22)
 	enter_button.pressed.connect(_on_enter_pressed)
 	box.add_child(enter_button)
+	back_button = Button.new()
+	back_button.text = "Voltar ao menu (Esc)"
+	back_button.add_theme_font_size_override("font_size", 16)
+	back_button.pressed.connect(back_to_menu)
+	box.add_child(back_button)
+	box.add_child(_label("Tab ou ↑ ↓ escolhem · Enter confirma · Esc volta ao menu", 13, Color(0.8, 0.85, 0.85)))
 	error_label = _label("", 15, Color(1, 0.55, 0.5))
 	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(error_label)
@@ -254,7 +263,17 @@ func confirm() -> bool:
 	return true
 
 
+## Desiste da criação: a ficha do disco (se houver) continua como estava.
+func back_to_menu() -> void:
+	GameState.cancel_new_game()
+	if change_scene_on_confirm:
+		get_tree().change_scene_to_file.call_deferred(MENU)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		back_to_menu()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		dragging = event.pressed and event.position.x > panel_width
 	elif event is InputEventMouseMotion and dragging:

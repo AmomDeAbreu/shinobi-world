@@ -26,6 +26,8 @@ var rival_bar: ProgressBar
 var hp_bar: ProgressBar
 var chakra_bar: ProgressBar
 var tech_label: Label
+## Indicador de queimadura do Katon sob a vida do rival.
+var burn_label: Label
 var banner: Label
 var combat_text: Label
 var combat_text_time := 0.0
@@ -168,6 +170,16 @@ func _process(delta: float) -> void:
 			combat_text.visible = false
 	if state == "fight":
 		_refresh_tech()
+	_refresh_burn()
+
+
+func _refresh_burn() -> void:
+	if burn_label == null:
+		return
+	var on: bool = state == "fight" and rival.is_burning()
+	burn_label.visible = on
+	if on:
+		burn_label.text = "Queimando · %.1f s · %d de dano por tick" % [rival.burn_left, int(rival.burn_damage)]
 
 
 func cycle_test_nature() -> void:
@@ -203,6 +215,9 @@ func _build_hud() -> void:
 	var rbox := _box(panel_root, Control.PRESET_CENTER_TOP, Vector2(-220, 16), Vector2(440, 0))
 	_label(rbox, GameState.combat.get("rival", {}).get("name", "Rival de treino"), 18)
 	rival_bar = _bar(rbox, Color(0.85, 0.25, 0.25), Vector2(420, 18))
+	burn_label = _label(rbox, "", 15)
+	burn_label.modulate = Color(1, 0.62, 0.25)
+	burn_label.visible = false
 	# Jogador embaixo à esquerda
 	var pbox := _box(panel_root, Control.PRESET_BOTTOM_LEFT, Vector2(16, -190), Vector2(300, 0))
 	_label(pbox, "Vida", 15)

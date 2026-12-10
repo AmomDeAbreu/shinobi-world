@@ -1,8 +1,8 @@
 extends Node
-## Capturas do estudante real (precisa de janela/GPU):
+## Capturas de conferência visual (precisa de janela/GPU, ou xvfb):
 ##   godot --path game res://tests/screenshots.tscn -- --out=/caminho
-## O criador é aberto como no jogo; no pátio, o estudante corre com as
-## ações de teclado (move_forward + run).
+## Criador com as duas roupas, corrida no pátio e o duelo visto pela câmera
+## normal do jogo: os dois em guarda, contato do soco, reação do rival, chute.
 
 const MAIN := preload("res://scenes/main.tscn")
 const CREATOR := preload("res://scenes/character_creator.tscn")
@@ -21,29 +21,20 @@ func _ready() -> void:
 	cr.change_scene_on_confirm = false
 	add_child(cr)
 	await _wait(20)
-	await _shot("1_criador_franja_verde")
+	await _shot("01_criador_franja_verde")
 	cr.select("hair", "topknot")
 	cr.select("skin", "pele_morena")
 	cr.select("outfit", "roxa_menta")
 	await _wait(10)
-	await _shot("2_criador_coque_roxa")
+	await _shot("02_criador_coque_roxa")
+	cr.select("skin", "pele_escura")
+	cr.select("outfit", "verde_laranja")
 	cr.turntable.rotation.y = 2.6
 	await _wait(10)
-	await _shot("3_criador_coque_girado")
+	await _shot("03_criador_pele_escura_girado")
 	cr.turntable.rotation.y = 0
-	# Rosto em close com a câmera principal
-	cr.camera.h_offset = 0
-	cr.camera.fov = 20
-	cr.camera.look_at_from_position(Vector3(0, 1.15, 2.2), Vector3(0, 1.1, 0))
 	cr.select("hair", "swept")
 	cr.select("skin", "pele_media")
-	cr.select("outfit", "verde_laranja")
-	await _wait(10)
-	await _shot("4_rosto_franja")
-	cr.select("hair", "topknot")
-	await _wait(10)
-	await _shot("5_rosto_coque")
-	cr.select("hair", "swept")
 	cr.confirm()
 	cr.queue_free()
 	await _wait(3)
@@ -51,26 +42,52 @@ func _ready() -> void:
 	var main := MAIN.instantiate()
 	add_child(main)
 	var p: CharacterBody3D = main.get_node("Player")
+	var duel = main.duel
+	var rival = duel.rival
 	await _wait(20)
-	GameState.accept_mission("d_pergaminho_perdido")
-	GameState.collect_mission_item("d_pergaminho_perdido")
-	# Corre do nascimento em direção ao quadro, visto por trás.
-	var to_board := Vector3(3.3, 0, 1.05) - p.global_position
-	p.cam_yaw.rotation.y = atan2(-to_board.x, -to_board.z)
-	await _wait(2)
+	# Corrida pelo pátio (locomoção), vista por trás.
+	p.cam_yaw.rotation.y = PI * 0.15
 	Input.action_press("move_forward")
 	Input.action_press("run")
-	await _wait(22)
-	await _shot("6_patio_correndo_ao_quadro")
-	await _wait(9)
-	await _shot("7_patio_correndo_ao_quadro_b")
+	await _wait(24)
+	await _shot("04_patio_correndo")
 	Input.action_release("move_forward")
 	Input.action_release("run")
-	await _wait(40)
-	GameState.deliver_mission("d_pergaminho_perdido")
-	p.cam_yaw.rotation.y += PI * 0.8
-	await _wait(20)
-	await _shot("8_entrega_frente")
+	await _wait(30)
+
+	# Duelo: posiciona os dois e olha pela câmera normal, por trás do estudante.
+	duel.start_duel()
+	await _wait(60)
+	rival.melee_cd = 99.0
+	rival.ranged_cd = 99.0
+	p.global_position = Vector3(0, 0.05, 3.0)
+	p.velocity = Vector3.ZERO
+	rival.global_position = Vector3(1.15, 0.05, 3.0)
+	rival.velocity = Vector3.ZERO
+	rival.ai_velocity = Vector2.ZERO
+	rival.state = "move"
+	p.face_point(rival.global_position)
+	p.cam_yaw.rotation.y = atan2(-(1.15), 0.0) + 0.5
+	await _wait(25)
+	await _shot("05_duelo_os_dois_em_guarda")
+	rival.state = "stagger"
+	rival.state_time = 3.0
+	Input.action_press("punch")
+	await _wait(2)
+	Input.action_release("punch")
+	await _wait(int(0.25 * 60) - 2)
+	await _shot("06_soco_contato")
+	await _wait(8)
+	await _shot("07_rival_reage_ao_soco")
+	await _wait(25)
+	rival.global_position = p.global_position + (rival.global_position - p.global_position).normalized() * 1.15
+	Input.action_press("kick")
+	await _wait(2)
+	Input.action_release("kick")
+	await _wait(int(0.333 * 60))
+	await _shot("08_chute_contato")
+	await _wait(18)
+	await _shot("09_chute_recuo")
 	get_tree().quit()
 
 

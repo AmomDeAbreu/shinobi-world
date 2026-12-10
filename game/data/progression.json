@@ -4,5 +4,21 @@
 	"ranks": {
 		"student": "Estudante da Academia",
 		"genin": "Genin"
+	},
+	"techniques": {
+		"fluxo_de_chakra": {
+			"name": "Fluxo de Chakra",
+			"category": "universal",
+			"required_level": 2,
+			"cost_points": 1,
+			"effect": "Faz o chakra circular pelo corpo de forma visível. É a técnica pedida no exame Genin."
+		}
+	},
+	"genin_exam": {
+		"technique": "fluxo_de_chakra",
+		"from_rank": "student",
+		"to_rank": "genin",
+		"circle_position": [4.1, 0.0, 3.3],
+		"circle_radius": 1.05
 	}
 }

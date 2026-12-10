@@ -17,14 +17,19 @@
 	"techniques": {
 		"katon_bola_de_fogo": {
 			"nature": "katon", "category": "elemental", "name": "Bola de Fogo", "kind": "projectile",
-			"chakra_cost": 25, "cooldown": 3.0, "cast_time": 0.18,
+			"chakra_cost": 25, "cooldown": 3.0, "cast_time": 0.8333, "lock_after": 0.15,
 			"damage": 20, "speed": 13.0, "range": 14.0, "radius": 0.38, "height": 0.75,
-			"effect": "Projétil de médio alcance; pode errar um alvo em movimento."
+			"anim": { "seal": "Duelo_RetreatSeal", "seal_from": 0.25, "seal_event": 0.5833,
+				"release": "Duelo_KatonRelease", "release_from": 0.0833, "release_event": 0.5833,
+				"origin_bone": "Head", "origin_local": [0.0, 0.051126, 0.123], "aim_height": 1.05 },
+			"burn": { "duration": 2.0, "tick": 0.5, "damage_per_tick": 2.0 },
+			"effect": "Projétil de médio alcance; pode errar um alvo em movimento. O acerto deixa uma queimadura curta (2 de dano a cada 0,5 s por 2 s)."
 		},
 		"futon_rajada": {
 			"nature": "futon", "category": "elemental", "name": "Rajada", "kind": "gust",
 			"chakra_cost": 20, "cooldown": 4.0, "cast_time": 0.15,
 			"damage": 6, "range": 4.2, "arc_deg": 80, "knockback": 10.0, "stun": 0.6,
+			"anim": { "clip": "FutonPalms", "event": 0.583 },
 			"effect": "Empurra o rival próximo e abre distância."
 		},
 		"raiton_investida": {
@@ -32,18 +37,21 @@
 			"chakra_cost": 25, "cooldown": 4.0, "cast_time": 0.12,
 			"damage": 16, "distance": 7.0, "duration": 0.3, "hit_radius": 0.95, "stun": 0.5,
 			"miss_recovery": 0.75,
+			"anim": { "clip": "RaitonLunge", "event": 0.6 },
 			"effect": "Encurta a distância em linha reta; ao errar deixa uma breve recuperação."
 		},
 		"doton_muralha": {
 			"nature": "doton", "category": "elemental", "name": "Muralha", "kind": "wall",
 			"chakra_cost": 25, "cooldown": 8.0, "cast_time": 0.2,
 			"width": 2.6, "height": 1.7, "thickness": 0.5, "distance": 1.6, "duration": 6.0,
+			"anim": { "clip": "DotonWall", "event": 0.62 },
 			"effect": "Cobertura temporária que bloqueia o projétil do rival."
 		},
 		"suiton_onda": {
 			"nature": "suiton", "category": "elemental", "name": "Onda Rasteira", "kind": "wave",
 			"chakra_cost": 20, "cooldown": 5.0, "cast_time": 0.18,
 			"damage": 6, "speed": 9.0, "range": 8.0, "width": 2.6, "slow": 0.45, "slow_time": 2.5,
+			"anim": { "clip": "SuitonWave", "event": 0.8 },
 			"effect": "Reduz brevemente a mobilidade do alvo e permite aproximação."
 		}
 	}

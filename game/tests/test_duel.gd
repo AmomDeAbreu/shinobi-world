@@ -23,6 +23,7 @@ func _ready() -> void:
 	await _origin_draw()
 	await _movement()
 	await _duel_katon()
+	await _package_duel()
 	await _natures()
 	await _results_and_rematch()
 	await _save_untouched()
@@ -295,7 +296,7 @@ func _duel_katon() -> void:
 	await _approach_rival(1.1)
 	var rhp: float = rival.hp
 	await _tap("punch")
-	await _frames(12)
+	await _frames(20)  # contato do soco em 0,25 s (Duelo_PlantCounter)
 	_check(rival.hp < rhp, "soco acerta o rival aberto (%.0f → %.0f)" % [rhp, rival.hp])
 	_check(player.combat.stats["counters"] >= 1, "contra-ataque registrado (dano ×1,5)")
 	_check(rival.state == "stagger", "rival reage ao golpe")
@@ -308,7 +309,7 @@ func _duel_katon() -> void:
 	await _tap("punch")
 	await _frames(9)
 	await _tap("kick")
-	await _frames(25)
+	await _frames(45)  # emenda em 0,417 s + contato do chute em 0,333 s
 	_check(player.combat.stats["chains"] >= 1 and player.combat.stats["kick_hits"] >= 1, "soco encadeia chute (%.0f → %.0f)" % [rhp, rival.hp])
 	# Golpe fora de alcance erra
 	await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(3.5, 0.05, 3.0))
@@ -334,10 +335,11 @@ func _duel_katon() -> void:
 	rhp = rival.hp
 	var ch: float = player.combat.chakra
 	await _tap("jutsu")
-	await _frames(45)
+	var spent: float = ch - player.combat.chakra
+	await _frames(90)  # selo + liberação (0,83 s) e voo de ~0,4 s
 	_check(rival.hp < rhp, "Bola de Fogo acerta alvo parado a 5 m (%.0f → %.0f)" % [rhp, rival.hp])
-	_check(ch - player.combat.chakra > 20.0, "Bola de Fogo gasta 25 de chakra (recupera 5/s no duelo)")
-	_check(player.combat.tech_cd > 2.0, "recarga iniciada (%.1f s)" % player.combat.tech_cd)
+	_check(spent > 24.0 and spent < 25.1, "Bola de Fogo gasta 25 de chakra (%.1f)" % spent)
+	_check(player.combat.tech_cd > 1.0, "recarga iniciada (%.1f s restantes de 3 s)" % player.combat.tech_cd)
 	var r: String = player.combat.try_cast()
 	_check(r == "cooldown", "durante a recarga a técnica não sai (%s)" % r)
 	await _setup_fight(Vector3(-2.0, 0.05, 3.0), Vector3(3.0, 0.05, 3.0))
@@ -346,7 +348,11 @@ func _duel_katon() -> void:
 	player.face_point(rival.global_position)
 	rhp = rival.hp
 	await _tap("jutsu")
-	await _frames(14)
+	# A direção fica fixada no disparo (pacote): o rival sai da linha depois.
+	for i in 90:
+		if _player_projectile():
+			break
+		await _frames(1)
 	rival.global_position += Vector3(0, 0, 1.6)  # rival sai da linha
 	await _frames(40)
 	_check(rival.hp == rhp, "Bola de Fogo erra quando o rival sai da linha")
@@ -391,6 +397,255 @@ func _duel_katon() -> void:
 	await _frames(150)
 	_check(duel.state == "idle" and not duel.panel_root.visible, "volta ao pátio sem a interface de duelo")
 	_check(FileAccess.get_file_as_string(SAVE) == before, "entrar, lutar e sair não altera o arquivo da ficha")
+
+
+# ------------------------------------------- pacote do primeiro duelo
+
+func _package() -> Dictionary:
+	var path := ProjectSettings.globalize_path("res://").path_join("../docs/troca_duelo.json").simplify_path()
+	if not FileAccess.file_exists(path):
+		# No pacote exportado não há docs/: usa a cópia em tests/fixtures (exportada junto).
+		path = "res://tests/fixtures/troca_duelo.json"
+	if not FileAccess.file_exists(path):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d if d is Dictionary else {}
+
+
+func _pkg(pkg: Dictionary, actor: String, clip: String, ev: String) -> float:
+	for c in pkg.get("atores", {}).get(actor, {}).get("clipes", []):
+		if c["nome"] == clip:
+			return float(c["duracao_s"]) if ev == "duracao" else float(c["eventos_s"].get(ev, -1.0))
+	return -1.0
+
+
+## Segura o rival parado (sem atacar) para medir golpes.
+func _hold_rival(t := 3.0) -> void:
+	rival.state = "stagger"
+	rival.state_time = t
+	rival.melee_cd = 99.0
+	rival.ranged_cd = 99.0
+
+
+func _package_duel() -> void:
+	print("\n-- Pacote do primeiro duelo: tempos do pacote nos dados")
+	_fresh_profile("katon")
+	await _load_main()
+	var before := FileAccess.get_file_as_string(SAVE)
+	var pc: Dictionary = GameState.combat["player"]
+	var kt: Dictionary = GameState.training_technique("katon")
+	var pkg := _package()
+	var tol := 0.0006
+	_check(not pkg.is_empty(), "docs/troca_duelo.json lido")
+	if not pkg.is_empty():
+		var pairs := [
+			["soco: contato", float(pc["punch"]["contact"]), _pkg(pkg, "G", "Duelo_PlantCounter", "contato")],
+			["soco: emenda", float(pc["punch"]["chain_from"]), _pkg(pkg, "G", "Duelo_PlantCounter", "emenda")],
+			["soco: duração", float(pc["punch"]["duration"]), _pkg(pkg, "G", "Duelo_PlantCounter", "duracao")],
+			["chute: contato", float(pc["kick"]["contact"]), _pkg(pkg, "G", "Duelo_KickToBlock", "bloqueio")],
+			["chute: duração", float(pc["kick"]["duration"]), _pkg(pkg, "G", "Duelo_KickToBlock", "duracao")],
+			["Katon: selo", float(kt["anim"]["seal_event"]), _pkg(pkg, "G", "Duelo_RetreatSeal", "selo")],
+			["Katon: boca", float(kt["anim"]["release_event"]), _pkg(pkg, "G", "Duelo_KatonRelease", "boca")],
+			["Katon: pés firmes", float(kt["anim"]["release_from"]), _pkg(pkg, "G", "Duelo_KatonRelease", "pes_firmes")],
+			["rival: reação ao soco", float(GameState.combat["rival"]["reactions"]["punch"]["from"]), _pkg(pkg, "R", "Duelo_CounterImpact", "impacto")],
+		]
+		for pr in pairs:
+			_check(absf(pr[1] - pr[2]) < tol, "%s %.4f s = pacote %.4f s" % pr)
+		var ol: Array = pkg["katon"]["origem_local_m"]
+		var ml: Array = kt["anim"]["origin_local"]
+		_check(pkg["katon"]["osso"] == kt["anim"]["origin_bone"] and Vector3(ol[0], ol[1], ol[2]).distance_to(Vector3(ml[0], ml[1], ml[2])) < 0.0001,
+			"Katon sai do osso %s no ponto local do pacote" % kt["anim"]["origin_bone"])
+	var av: StudentAvatar = player.avatar
+	_check(absf(av.clip_length(pc["punch"]["clip"]) - float(pc["punch"]["duration"])) < 0.01, "duração do soco = clipe %s (%.3f s)" % [pc["punch"]["clip"], av.clip_length(pc["punch"]["clip"])])
+	_check(absf(av.clip_length(pc["kick"]["clip"]) - float(pc["kick"]["duration"])) < 0.01, "duração do chute = clipe %s (%.3f s)" % [pc["kick"]["clip"], av.clip_length(pc["kick"]["clip"])])
+
+	duel.start_duel()
+	await _frames(90)
+	print("\n-- Soco e chute medidos no jogo")
+	await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(1.1, 0.05, 3.0))
+	_check(av.current_clip() == "CombatGuard", "no duelo, parado, o estudante fica em guarda (CombatGuard)")
+	_hold_rival()
+	player.combat.contact_log.clear()
+	await _tap("punch")
+	_check(av.current_clip() == "Duelo_PlantCounter", "soco toca Duelo_PlantCounter")
+	var free_at := 0
+	for i in 60:
+		if player.can_act():
+			break
+		free_at += 1
+		await _frames(1)
+	var t_free := free_at * DT
+	measured["soco devolve o controle"] = "%.3f s (clipe 0,458 s)" % t_free
+	_check(t_free <= float(pc["punch"]["duration"]) + 2.5 * DT, "soco não trava além do clipe: controle volta em %.3f s" % t_free)
+	var log: Array = player.combat.contact_log
+	_check(log.size() == 1 and absf(log[0]["t"] - 0.25) <= DT + 0.001, "contato do soco em %.3f s (pacote 0,250)" % (log[0]["t"] if log.size() > 0 else -1.0))
+	measured["contato do soco"] = "%.3f s" % (log[0]["t"] if log.size() > 0 else -1.0)
+	_check(rival.last_reaction == "Duelo_CounterImpact", "rival reage ao soco com Duelo_CounterImpact (a partir de 0,25 s)")
+
+	# Emenda: K em vários instantes do soco sempre vira chute na emenda.
+	for wait in [1, 8, 16, 22]:
+		await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(1.1, 0.05, 3.0))
+		_hold_rival()
+		player.combat.contact_log.clear()
+		var chains0: int = player.combat.stats["chains"]
+		await _tap("punch")
+		await _frames(wait)
+		await _tap("kick")
+		_check(player.combat.action == "punch" or player.combat.action == "kick", "K aos %.2f s do soco: soco continua até a emenda" % ((wait + 2) * DT))
+		await _frames(50)
+		var at: float = player.combat.last_chain_at
+		var kick_t := -1.0
+		for e in player.combat.contact_log:
+			if e["kind"] == "kick":
+				kick_t = e["t"]
+		_check(player.combat.stats["chains"] == chains0 + 1 and at >= 0.4167 - 0.001 and at <= 0.4167 + DT + 0.001,
+			"K aos %.2f s do soco: chute emendado em %.3f s (emenda 0,417)" % [(wait + 2) * DT, at])
+		_check(absf(kick_t - 0.3333) <= DT + 0.001, "chute emendado: contato em %.3f s (pacote 0,333)" % kick_t)
+	measured["contato do chute"] = "%.3f s" % float(player.combat.contact_log[-1]["t"] if player.combat.contact_log.size() > 0 else -1.0)
+	# K logo depois do fim do soco ainda sai (buffer de entrada).
+	await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(1.1, 0.05, 3.0))
+	_hold_rival()
+	await _tap("punch")
+	await _frames(26)
+	await _tap("kick")
+	await _frames(4)
+	_check(player.combat.action == "kick", "K no último quadro do soco: chute sai (fila/buffer)")
+	await _frames(40)
+
+	print("\n-- Recuo do chute")
+	await _setup_fight(Vector3(-1.0, 0.05, 3.0), Vector3(0.1, 0.05, 3.0))
+	_hold_rival()
+	var p0 := rival.global_position
+	var hs0: int = rival.avatar.hitstops
+	player.combat.contact_log.clear()
+	await _tap("kick")
+	_check(av.current_clip() == "Duelo_KickToBlock", "chute toca Duelo_KickToBlock")
+	for i in 40:
+		if player.combat.contact_log.size() > 0:
+			break
+		await _frames(1)
+	await _frames(1)
+	_check(rival.last_reaction == "HitReact" and rival.avatar.current_clip() == "HitReact", "rival reage ao chute com HitReact")
+	_check(rival.avatar.hitstops > hs0, "impacto do chute congela a pose por um instante")
+	# Maior afastamento (depois do atordoamento o rival volta a andar).
+	var recoil := 0.0
+	for i in 40:
+		await _frames(1)
+		recoil = maxf(recoil, (rival.global_position - p0).dot(Vector3.RIGHT))
+	measured["recuo do chute"] = "%.2f m" % recoil
+	_check(recoil >= 1.2 and recoil <= 1.6, "chute empurra o rival %.2f m para trás (alvo %.1f m)" % [recoil, float(pc["kick"]["push_m"])])
+	await _setup_fight(Vector3(-1.0, 0.05, 3.0), Vector3(0.0, 0.05, 3.0))
+	_hold_rival()
+	p0 = rival.global_position
+	await _tap("punch")
+	var precoil := 0.0
+	for i in 40:
+		await _frames(1)
+		precoil = maxf(precoil, (rival.global_position - p0).dot(Vector3.RIGHT))
+	measured["recuo do soco"] = "%.2f m" % precoil
+	_check(precoil > 0.15 and precoil < recoil * 0.5, "soco empurra menos que o chute (%.2f m)" % precoil)
+
+	print("\n-- Cancelar e esquivar")
+	await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(1.1, 0.05, 3.0))
+	_hold_rival()
+	await _tap("punch")
+	await _frames(3)
+	_set_move(Vector2(0, 1))
+	await _tap("dodge")
+	_check(not player.is_dashing(), "antes do contato o soco não é cancelado pela esquiva")
+	await _frames(14)
+	await _tap("dodge")
+	_release_all()
+	_check(player.is_dashing() and player.combat.stats["dodge_cancels"] >= 1, "depois do contato, Ctrl/C cancela o soco em esquiva")
+	_check(player.last_dodge_clip in ["DodgeL", "DodgeR"] and av.current_clip() == player.last_dodge_clip, "esquiva toca %s" % player.last_dodge_clip)
+	await _frames(30)
+
+	print("\n-- Reação do estudante ao apanhar")
+	await _setup_fight(Vector3(0, 0.05, 3.0), Vector3(1.2, 0.05, 3.0))
+	rival.melee_cd = 0.0
+	rival.ranged_cd = 99.0
+	var hits0: int = player.combat.stats["hits_taken"]
+	var phs0: int = av.hitstops
+	var pf0: int = av.flashes
+	await _wait_state("melee_windup", 120)
+	await _frames(2)
+	_check(rival.avatar.current_clip() == "RivalMelee" and rival.ring.visible and rival.alert.text == "!", "rival avisa com RivalMelee, círculo e \"!\"")
+	var pp0 := player.global_position
+	await _wait_state("melee_recover", 60)
+	await _frames(1)
+	_check(player.combat.stats["hits_taken"] == hits0 + 1, "golpe do rival acerta o estudante parado")
+	_check(av.current_clip() == "Duelo_DeflectedRecoil", "estudante toca a reação Duelo_DeflectedRecoil")
+	_check(av.hitstops > phs0 and av.flashes > pf0, "impacto: pose congelada e clarão no estudante")
+	var back := 0
+	for i in 60:
+		if player.can_act():
+			break
+		back += 1
+		await _frames(1)
+	measured["controle de volta após apanhar"] = "%.2f s" % (back * DT)
+	_check(back * DT <= 0.4, "controle volta em %.2f s depois do golpe" % (back * DT))
+	await _frames(20)
+	var shove := Vector2(player.global_position.x - pp0.x, player.global_position.z - pp0.z).length()
+	measured["empurrão ao apanhar"] = "%.2f m" % shove
+	_check(shove > 0.15 and shove < 0.8, "pequeno empurrão ao apanhar (%.2f m)" % shove)
+	rival.melee_cd = 99.0
+	_hold_rival()
+	_set_move(Vector2(-1, 0))
+	await _frames(12)
+	_check(av.current_clip() in ["Run", "SprintNinja"], "andando depois da reação: volta para Run (%s)" % av.current_clip())
+	_release_all()
+	await _frames(20)
+
+	print("\n-- Katon pela boca e queimadura")
+	await _setup_fight(Vector3(-2.0, 0.05, 3.0), Vector3(3.0, 0.05, 3.0))
+	_hold_rival(4.0)
+	var rhp: float = rival.hp
+	await _tap("jutsu")
+	_check(av.current_clip() == "Duelo_RetreatSeal", "Katon começa com Duelo_RetreatSeal")
+	await _frames(26)
+	_check(av.current_clip() == "Duelo_KatonRelease", "depois do selo toca Duelo_KatonRelease")
+	var proj: Node3D = null
+	for i in 60:
+		proj = _player_projectile()
+		if proj:
+			break
+		await _frames(1)
+	var rel: Dictionary = player.combat.last_release
+	var ct: float = player.combat.cast_time_of(kt)
+	_check(proj != null and absf(float(rel.get("t", -1.0)) - ct) <= DT + 0.001, "projétil sai em %.3f s do cast (selo %.3f + boca %.3f)" % [float(rel.get("t", -1.0)),
+		float(kt["anim"]["seal_event"]) - float(kt["anim"]["seal_from"]), float(kt["anim"]["release_event"]) - float(kt["anim"]["release_from"])])
+	measured["Katon: do botão à saída"] = "%.3f s" % float(rel.get("t", -1.0))
+	var mouth: Vector3 = av.bone_point("Head", Vector3(0, 0.051126, 0.123))
+	var origin: Vector3 = rel.get("origin", Vector3.ZERO)
+	_check(origin.distance_to(mouth) < 0.08 and origin.y > 0.9 and origin.y < 1.4, "Katon sai da boca (osso Head): y=%.2f, %.3f m do ponto" % [origin.y, origin.distance_to(mouth)])
+	var hp_after_hit := -1.0
+	var burn_frames := 0
+	var embers_seen := false
+	var hud_seen := false
+	for i in int(4.0 / DT):
+		await _frames(1)
+		if rival.is_burning():
+			if hp_after_hit < 0.0:
+				hp_after_hit = rival.hp + rival.burn_dealt
+			burn_frames += 1
+			embers_seen = embers_seen or rival.embers.emitting
+			hud_seen = hud_seen or (duel.burn_label.visible and duel.burn_label.text.begins_with("Queimando"))
+		elif hp_after_hit >= 0.0:
+			break
+	await get_tree().process_frame
+	var kb: Dictionary = kt["burn"]
+	var total: float = float(kb["damage_per_tick"]) * round(float(kb["duration"]) / float(kb["tick"]))
+	measured["queimadura"] = "%.1f de dano em %.2f s" % [rival.burn_dealt, burn_frames * DT]
+	_check(rival.burns_applied == 1 and absf(rhp - hp_after_hit - float(kt["damage"])) < 0.01, "Katon acerta: %d de dano direto e aplica queimadura" % int(kt["damage"]))
+	_check(absf(rival.burn_dealt - total) < 0.01, "queimadura: %.1f de dano no total (%d por tick)" % [rival.burn_dealt, int(kb["damage_per_tick"])])
+	_check(absf(burn_frames * DT - float(kb["duration"])) <= 2.5 * DT, "queimadura dura %.2f s (alvo %.1f)" % [burn_frames * DT, float(kb["duration"])])
+	_check(absf(rival.hp - (rhp - float(kt["damage"]) - total)) < 0.01, "vida do rival: %.0f → %.0f" % [rhp, rival.hp])
+	_check(embers_seen and not rival.embers.emitting, "brasas no rival enquanto queima, apagam no fim")
+	_check(hud_seen and not duel.burn_label.visible, "interface mostra \"Queimando\" e some no fim")
+
+	await _tap("leave_training")
+	await _frames(150)
+	_check(FileAccess.get_file_as_string(SAVE) == before, "duelo com os clipes do pacote não grava a ficha")
 
 
 # ------------------------------------------------------ cinco naturezas
@@ -628,6 +883,9 @@ func _setup_fight(pp: Vector3, rp: Vector3) -> void:
 	rival.global_position = rp
 	rival.velocity = Vector3.ZERO
 	rival.knock = Vector3.ZERO
+	rival.ai_velocity = Vector2.ZERO
+	rival.slide_time = 0.0
+	rival.stop_burn()
 	rival.hp = rival.max_hp
 	rival.armor_time = 0.0
 	rival.slow_time = 0.0
@@ -651,6 +909,13 @@ func _wait_state(s: String, max_frames: int) -> void:
 		if rival.state == s:
 			return
 		await _frames(1)
+
+
+func _player_projectile() -> Node3D:
+	for n in get_tree().get_nodes_in_group("projectiles"):
+		if n.team == "player" and not n.done:
+			return n
+	return null
 
 
 func _rival_projectile() -> Node3D:

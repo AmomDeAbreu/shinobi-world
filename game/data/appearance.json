@@ -12,7 +12,7 @@
 	],
 	"outfit": [
 		{ "id": "verde_laranja", "label": "Verde-petróleo e laranja",
-		  "colors": { "Jacket": "397573", "Sash": "e17a43", "Sash_Light": "ffb36c" } },
+		  "colors": { "Jacket": "226965", "Sash": "d68832", "Sash_Light": "ffb54e" } },
 		{ "id": "roxa_menta", "label": "Roxa e menta",
 		  "colors": { "Jacket": "7f74b0", "Sash": "7fc4a6", "Sash_Light": "b4e3cc" } }
 	]
